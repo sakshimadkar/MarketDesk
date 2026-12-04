@@ -7,6 +7,7 @@ const cors = require("cors");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
 const session = require("express-session");
+const crypto = require("crypto");
 const User = require("./model/UserModel");
 
 const { HoldingsModel } = require("./model/HoldingsModel");
@@ -16,6 +17,12 @@ const { OrdersModel } = require("./model/OrdersModel");
 
 const PORT = process.env.PORT || 3002;
 const uri = process.env.MONGO_URL;
+const sessionSecret =
+  process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
+
+if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET must be configured in production.");
+}
 
 const app = express();
 
@@ -24,7 +31,7 @@ app.use(bodyParser.json());
 
 // Session and Passport config
 app.use(session({
-  secret: "our-little-secret", // Should be in .env
+  secret: sessionSecret,
   resave: false,
   saveUninitialized: false
 }));
@@ -244,20 +251,36 @@ app.get("/allOrders", async (req, res) => {
 });
 
 app.post("/newOrder", async (req, res) => {
-  let newOrder = new OrdersModel({
-    name: req.body.name,
-    qty: req.body.qty,
-    price: req.body.price,
-    mode: req.body.mode,
-  });
+  const payload = req.body || {};
+  const name = typeof payload.name === "string" ? payload.name.trim() : "";
+  const qty = payload.qty;
+  const price = payload.price;
+  const mode = payload.mode;
 
-  newOrder.save();
+  if (
+    !name ||
+    !Number.isInteger(qty) ||
+    qty < 1 ||
+    !Number.isFinite(price) ||
+    price <= 0 ||
+    !["BUY", "SELL"].includes(mode)
+  ) {
+    return res.status(400).json({ error: "Invalid order details." });
+  }
 
-  res.send("Order saved!");
+  try {
+    await new OrdersModel({ name, qty, price, mode }).save();
+    return res.status(201).json({ message: "Order saved!" });
+  } catch (error) {
+    console.error("Failed to save order:", error);
+    return res.status(500).json({ error: "Unable to save order." });
+  }
 });
 
 app.listen(PORT, () => {
   console.log("App started!");
-  mongoose.connect(uri);
-  console.log("DB started!");
+  mongoose
+    .connect(uri)
+    .then(() => console.log("MongoDB connected"))
+    .catch((error) => console.error("MongoDB connection failed:", error.message));
 });

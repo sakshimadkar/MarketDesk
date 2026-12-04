@@ -1,59 +1,76 @@
 import React, { useState } from "react";
 import axios from "axios";
+import { Link, useLocation } from "react-router-dom";
 
 function Login() {
-    const [username, setUsername] = useState("");
-    const [password, setPassword] = useState("");
+  const location = useLocation();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleLogin = async (e) => {
-        e.preventDefault();
-        try {
-            const response = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/login`, {
-                username,
-                password,
-            });
-            if (response.status === 200) {
-                alert("Login successful!");
-                // In a real app, we would store the token/session and redirect to dashboard
-                // For now, let's just redirect to the dashboard URL if we know it
-                window.location.href = process.env.REACT_APP_DASHBOARD_URL || "http://localhost:3001";
-            }
-        } catch (error) {
-            console.error("Login error", error);
-            alert("Login failed. Check credentials.");
-        }
-    };
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setError("");
+    setIsSubmitting(true);
 
-    return (
-        <div className="container mt-5 p-5 border rounded" style={{ maxWidth: "400px" }}>
-            <h2 className="text-center mb-4">Login</h2>
-            <form onSubmit={handleLogin}>
-                <div className="mb-3">
-                    <label className="form-label">Username</label>
-                    <input
-                        type="text"
-                        className="form-control"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        required
-                    />
-                </div>
-                <div className="mb-3">
-                    <label className="form-label">Password</label>
-                    <input
-                        type="password"
-                        className="form-control"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                    />
-                </div>
-                <button type="submit" className="btn btn-primary w-100">
-                    Login
-                </button>
-            </form>
-        </div>
-    );
+    try {
+      await axios.post(`${process.env.REACT_APP_BACKEND_URL}/login`, {
+        username,
+        password,
+      });
+      window.location.assign(
+        process.env.REACT_APP_DASHBOARD_URL || "http://localhost:3001"
+      );
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.error ||
+          `Unable to log in: ${requestError.message}`
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <section className="auth-page">
+      <div className="auth-card">
+        <p className="eyebrow">Welcome back</p>
+        <h1>Log in to MarketDesk</h1>
+        <p className="auth-card__intro">Continue exploring your demo workspace.</p>
+        {location.state?.signupComplete && (
+          <p className="form-success" role="status">Account created. You can now log in.</p>
+        )}
+        <form onSubmit={handleLogin}>
+          <label htmlFor="login-username">Username</label>
+          <input
+            id="login-username"
+            type="text"
+            autoComplete="username"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            required
+          />
+          <label htmlFor="login-password">Password</label>
+          <input
+            id="login-password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+          />
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="button button--primary auth-submit" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Logging in..." : "Log in"}
+          </button>
+        </form>
+        <p className="auth-card__switch">
+          New here? <Link to="/signup">Create a demo account</Link>
+        </p>
+      </div>
+    </section>
+  );
 }
 
 export default Login;

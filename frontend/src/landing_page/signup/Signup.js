@@ -1,70 +1,82 @@
 import React, { useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function Signup() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
-  const handleSignup = async (e) => {
-    e.preventDefault();
+  const handleSignup = async (event) => {
+    event.preventDefault();
+    setError("");
+    setIsSubmitting(true);
+
     try {
-      const response = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/signup`, {
+      await axios.post(`${process.env.REACT_APP_BACKEND_URL}/signup`, {
         username,
         email,
         password,
       });
-      if (response.status === 201) {
-        alert("Signup successful! Please login.");
-        navigate("/login");
-      }
-    } catch (error) {
-      console.error("Signup error", error);
-      alert("Signup failed. Try again.");
+      navigate("/login", { state: { signupComplete: true } });
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.error ||
+          `Unable to create account: ${requestError.message}`
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="container mt-5 p-5 border rounded" style={{ maxWidth: "400px" }}>
-      <h2 className="text-center mb-4">Signup</h2>
-      <form onSubmit={handleSignup}>
-        <div className="mb-3">
-          <label className="form-label">Username</label>
+    <section className="auth-page">
+      <div className="auth-card">
+        <p className="eyebrow">Get started</p>
+        <h1>Create a demo account</h1>
+        <p className="auth-card__intro">Your account is for exploring this project only.</p>
+        <form onSubmit={handleSignup}>
+          <label htmlFor="signup-username">Username</label>
           <input
+            id="signup-username"
             type="text"
-            className="form-control"
+            autoComplete="username"
             value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            onChange={(event) => setUsername(event.target.value)}
             required
           />
-        </div>
-        <div className="mb-3">
-          <label className="form-label">Email address</label>
+          <label htmlFor="signup-email">Email address</label>
           <input
+            id="signup-email"
             type="email"
-            className="form-control"
+            autoComplete="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(event) => setEmail(event.target.value)}
             required
           />
-        </div>
-        <div className="mb-3">
-          <label className="form-label">Password</label>
+          <label htmlFor="signup-password">Password</label>
           <input
+            id="signup-password"
             type="password"
-            className="form-control"
+            autoComplete="new-password"
+            minLength="8"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(event) => setPassword(event.target.value)}
             required
           />
-        </div>
-        <button type="submit" className="btn btn-primary w-100">
-          Sign Up
-        </button>
-      </form>
-    </div>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="button button--primary auth-submit" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Creating account..." : "Create account"}
+          </button>
+        </form>
+        <p className="auth-card__switch">
+          Already registered? <Link to="/login">Log in</Link>
+        </p>
+      </div>
+    </section>
   );
 }
 

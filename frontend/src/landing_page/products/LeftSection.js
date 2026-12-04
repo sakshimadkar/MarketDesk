@@ -1,44 +1,25 @@
 import React from "react";
 
-function LeftSection({
-  imageURL,
-  productName,
-  productDesription,
-  tryDemo,
-  learnMore,
-  googlePlay,
-  appStore,
-}) {
+function LeftSection({ productName, productDescription }) {
   return (
-    <div className="container mt-5">
-      <div className="row">
-        <div className="col-6">
-          <img src={imageURL} alt={productName} />
-        </div>
-        <div className="col-6 p-5 mt-5">
-          <h1>{productName}</h1>
-          <p>{productDesription}</p>
-          <div>
-            <a href={tryDemo}>Try Demo</a>
-            <a href={learnMore} style={{ marginLeft: "50px" }}>
-              Learn More
-            </a>
-          </div>
-          <div className="mt-3">
-            <a href={googlePlay}>
-              <img src="images/googlePlayBadge.svg" alt="Google Play Badge" />
-            </a>
-            <a href={appStore}>
-              <img
-                src="images/appstoreBadge.svg"
-                style={{ marginLeft: "50px" }}
-                alt="App Store Badge"
-              />
-            </a>
+    <section className="container product-feature">
+      <div className="product-feature__visual" aria-hidden="true">
+        <div className="product-window">
+          <div className="product-window__bar"><i /><i /><i /></div>
+          <div className="product-window__content">
+            <span className="product-window__eyebrow">MARKET OVERVIEW</span>
+            <strong>Portfolio snapshot</strong>
+            <div className="product-window__chart" />
+            <div className="product-window__rows"><i /><i /><i /></div>
           </div>
         </div>
       </div>
-    </div>
+      <div className="product-feature__copy">
+        <p className="eyebrow">Explore the workspace</p>
+        <h2>{productName}</h2>
+        <p>{productDescription}</p>
+      </div>
+    </section>
   );
 }
 

@@ -1,34 +1,66 @@
-## Zerodha Clone
-A full-stack clone of Zerodha, one of India's leading stock trading platforms. This project demonstrates a real-time stock trading dashboard with user authentication, portfolio management, and interactive stock charts. Built as a learning and demo project for full-stack development and financial tech applications.
+# MarketDesk demo workspace
 
-## Features
-1. User Authentication: Sign Up / Login / Logout with secure password storage.
-2. Dashboard: View portfolio summary, track holdings, investments, and balances.
-3. Stock Market Simulation: Real-time stock prices (mock or API integration), Buy & Sell functionality.
-4. Interactive Charts: Candlestick and line charts for stock trends.
-5. Responsive Design: Works on desktop and mobile.
+MarketDesk is an educational investing-platform demo with a public website, a
+React trading dashboard, and an Express/MongoDB backend. It uses sample market
+values and simulated account activity; it is not a brokerage and does not
+place real trades or provide investment advice.
 
-## Tech Stack
--Frontend: ReactJS, BootStrap
--Backend: Node.js, Express.js
--Database: MongoDB 
--Authentication: JWT
+## Project structure
 
-## Installation
-1. Clone the repository
+- `frontend/` - public pages, account signup and login
+- `dashboard/` - watchlist, portfolio, orders and account views
+- `backend/` - Express API and MongoDB models
 
-git clone https://github.com/sakshimadkar/Zerodha_Clone.git
-cd Zerodha_Clone
+## Run locally
 
-2. Install dependencies
+Install dependencies inside each application folder:
 
+```powershell
+cd backend
 npm install
 
-3. Set environment variables
-Create a .env file:
-PORT=5000
-MONGO_URI=<your_mongo_connection_string>
-JWT_SECRET=<your_secret_key>
+cd ..\frontend
+npm install
 
-4. Run the application
+cd ..\dashboard
+npm install
+```
+
+Configure the backend `backend/.env` with:
+
+```text
+PORT=3002
+MONGO_URL=<your MongoDB connection string>
+SESSION_SECRET=<set a long random value before production deployment>
+```
+
+Set `REACT_APP_BACKEND_URL=http://localhost:3002` in both `frontend/.env` and
+`dashboard/.env`. The public site's login redirects to port 3001 by default;
+set `REACT_APP_DASHBOARD_URL` in `frontend/.env` if the dashboard runs elsewhere.
+
+Start the backend, public site and dashboard in separate terminals:
+
+```powershell
+cd backend
 npm start
+```
+
+```powershell
+cd frontend
+npm start
+```
+
+```powershell
+cd dashboard
+$env:PORT = "3001"
+npm start
+```
+
+## Build and test
+
+Run `npm run build` in both `frontend/` and `dashboard/`. The dashboard's
+focused Orders and demo trade-flow regression tests can be run with:
+
+```powershell
+npm test -- --watchAll=false --runInBand
+```

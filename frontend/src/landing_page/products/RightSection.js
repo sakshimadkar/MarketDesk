@@ -1,21 +1,22 @@
 import React from "react";
 
-function RightSection({ imageURL, productName, productDesription, learnMore }) {
+function RightSection({ productName, productDescription }) {
   return (
-    <div className="container mt-5">
-      <div className="row">
-        <div className="col-6 p-5 mt-5">
-          <h1>{productName}</h1>
-          <p>{productDesription}</p>
-          <div>
-            <a href={learnMore}>Learn More</a>
-          </div>
-        </div>
-        <div className="col-6">
-          <img src={imageURL} alt={productName} />
+    <section className="container product-feature product-feature--reverse">
+      <div className="product-feature__visual" aria-hidden="true">
+        <div className="product-stat-card">
+          <span className="product-window__eyebrow">PORTFOLIO / DEMO</span>
+          <strong>₹4,86,320</strong>
+          <span className="market-up">+1.86% this period</span>
+          <div className="product-stat-card__bars"><i /><i /><i /><i /><i /><i /><i /></div>
         </div>
       </div>
-    </div>
+      <div className="product-feature__copy">
+        <p className="eyebrow">Understand your activity</p>
+        <h2>{productName}</h2>
+        <p>{productDescription}</p>
+      </div>
+    </section>
   );
 }
 

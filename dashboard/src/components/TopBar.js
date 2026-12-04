@@ -17,41 +17,42 @@ const TopBar = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const hours = time.getHours();
-  const minutes = time.getMinutes();
+  const marketTime = new Date(
+    time.getTime() + (330 + time.getTimezoneOffset()) * 60 * 1000
+  );
+  const hours = marketTime.getHours();
+  const minutes = marketTime.getMinutes();
   const isMarketOpen = (hours > 9 || (hours === 9 && minutes >= 15)) && (hours < 15 || (hours === 15 && minutes <= 30));
 
   return (
-    <div className="topbar-container">
+    <header className="topbar-container">
       <div className="indices-container">
-        <div style={{ display: 'flex', alignItems: 'center', marginRight: '20px', fontSize: '0.85rem' }}>
-          <span style={{ fontWeight: '600', color: '#666' }}>{time.toLocaleTimeString()}</span>
-          <span style={{
-            marginLeft: '10px',
-            padding: '2px 6px',
-            borderRadius: '4px',
-            fontSize: '0.75rem',
-            fontWeight: '600',
-            backgroundColor: isMarketOpen ? '#e8f5e9' : '#ffebee',
-            color: isMarketOpen ? '#4caf50' : '#f44336'
-          }}>
-            {isMarketOpen ? '● MARKET OPEN' : '● MARKET CLOSED'}
+        <div className="market-clock">
+          <span className="market-time">
+            {time.toLocaleTimeString("en-IN", {
+              timeZone: "Asia/Kolkata",
+              hour: "numeric",
+              minute: "2-digit",
+              second: "2-digit",
+            })} IST
+          </span>
+          <span className={`market-state ${isMarketOpen ? "market-state--open" : ""}`}>
+            {isMarketOpen ? "Market open" : "Market closed"}
           </span>
         </div>
         <div className="nifty">
           <p className="index">NIFTY 50</p>
-          <p className="index-points">{nifty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </p>
-          <p className="percent"> </p>
+          <p className="index-points">{nifty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
         </div>
         <div className="sensex">
           <p className="index">SENSEX</p>
           <p className="index-points">{sensex.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-          <p className="percent"></p>
         </div>
+        <span className="market-demo-note">Illustrative values</span>
       </div>
 
       <Menu />
-    </div>
+    </header>
   );
 };
 

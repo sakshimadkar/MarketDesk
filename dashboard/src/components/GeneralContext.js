@@ -3,33 +3,38 @@ import React, { useState } from "react";
 import BuyActionWindow from "./BuyActionWindow";
 
 const GeneralContext = React.createContext({
-  openBuyWindow: (uid) => {},
-  closeBuyWindow: () => {},
+  openOrderWindow: (uid, mode) => {},
+  closeOrderWindow: () => {},
 });
 
 export const GeneralContextProvider = (props) => {
-  const [isBuyWindowOpen, setIsBuyWindowOpen] = useState(false);
+  const [isOrderWindowOpen, setIsOrderWindowOpen] = useState(false);
   const [selectedStockUID, setSelectedStockUID] = useState("");
+  const [selectedOrderMode, setSelectedOrderMode] = useState("BUY");
 
-  const handleOpenBuyWindow = (uid) => {
-    setIsBuyWindowOpen(true);
+  const handleOpenOrderWindow = (uid, mode) => {
+    setIsOrderWindowOpen(true);
     setSelectedStockUID(uid);
+    setSelectedOrderMode(mode);
   };
 
-  const handleCloseBuyWindow = () => {
-    setIsBuyWindowOpen(false);
+  const handleCloseOrderWindow = () => {
+    setIsOrderWindowOpen(false);
     setSelectedStockUID("");
+    setSelectedOrderMode("BUY");
   };
 
   return (
     <GeneralContext.Provider
       value={{
-        openBuyWindow: handleOpenBuyWindow,
-        closeBuyWindow: handleCloseBuyWindow,
+        openOrderWindow: handleOpenOrderWindow,
+        closeOrderWindow: handleCloseOrderWindow,
       }}
     >
       {props.children}
-      {isBuyWindowOpen && <BuyActionWindow uid={selectedStockUID} />}
+      {isOrderWindowOpen && (
+        <BuyActionWindow uid={selectedStockUID} mode={selectedOrderMode} />
+      )}
     </GeneralContext.Provider>
   );
 };

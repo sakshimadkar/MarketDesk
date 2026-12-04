@@ -1,31 +1,28 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 function Education() {
   return (
-    <div className="container mt-5">
-      <div className="row">
-        <div className="col-6">
-          <img src="images/education.svg" style={{ width: "70%" }} alt="Education" />
-        </div>
-        <div className="col-6">
-          <h1 className="mb-3 fs-2">Free and open market education</h1>
-          <p>
-            Varsity, the largest online stock market education book in the world
-            covering everything from the basics to advanced trading.
-          </p>
-          <a href="#!" style={{ textDecoration: "none" }}>
-            Versity <i className="fa fa-long-arrow-right" aria-hidden="true"></i>
-          </a>
-          <p className="mt-5">
-            TradingQ&A, the most active trading and investment community in
-            India for all your market related queries.
-          </p>
-          <a href="#!" style={{ textDecoration: "none" }}>
-            TradingQ&A <i className="fa fa-long-arrow-right" aria-hidden="true"></i>
-          </a>
+    <section className="container learning-section">
+      <div className="learning-section__visual" aria-hidden="true">
+        <div className="learning-note">
+          <span className="learning-note__tag">FIELD NOTES / 01</span>
+          <strong>Understand the instrument before the order.</strong>
+          <span className="learning-note__line" />
+          <span className="learning-note__line learning-note__line--short" />
+          <span className="learning-note__line" />
         </div>
       </div>
-    </div>
+      <div className="learning-section__copy">
+        <p className="eyebrow">Learn at your pace</p>
+        <h2>Good decisions start with good context.</h2>
+        <p>
+          Use our learning hub to get familiar with common market terms, order
+          types and the numbers shown in your portfolio.
+        </p>
+        <Link className="text-link" to="/support">Visit the help center <span aria-hidden="true">→</span></Link>
+      </div>
+    </section>
   );
 }
 

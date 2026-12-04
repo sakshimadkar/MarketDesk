@@ -1,69 +1,42 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 
 function Navbar() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const closeMenu = () => setIsMenuOpen(false);
+
   return (
-    <nav
-      className="navbar navbar-expand-lg border-bottom"
-      style={{ backgroundColor: "#FFF" }}
-    >
-      <div className="container p-2">
-        <Link className="navbar-brand" to="/">
-          <img
-            src="images/logo.svg"
-            style={{ width: "25%" }}
-            alt="Logo"
-          />
+    <header className="site-header">
+      <div className="container site-header__inner">
+        <Link className="brand" to="/" onClick={closeMenu} aria-label="MarketDesk home">
+          <span className="brand-mark" aria-hidden="true">M</span>
+          <span>MarketDesk</span>
         </Link>
         <button
-          className="navbar-toggler"
+          className="nav-toggle"
           type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarSupportedContent"
-          aria-controls="navbarSupportedContent"
-          aria-expanded="false"
-          aria-label="Toggle navigation"
+          aria-expanded={isMenuOpen}
+          aria-label={isMenuOpen ? "Close navigation" : "Open navigation"}
+          onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
         >
-          <span className="navbar-toggler-icon"></span>
+          <span aria-hidden="true">{isMenuOpen ? "×" : "☰"}</span>
         </button>
-        <div className="collapse navbar-collapse" id="navbarSupportedContent">
-          <form className="d-flex" role="search">
-            <ul className="navbar-nav mb-lg-0">
-              <li className="nav-item">
-                <Link className="nav-link active" aria-current="page" to="/signup">
-                  Signup
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link active" aria-current="page" to="/login">
-                  Login
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link active" to="/about">
-                  About
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link active" to="/product">
-                  Product
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link active" to="/pricing">
-                  Pricing
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link active" to="/support">
-                  Support
-                </Link>
-              </li>
-            </ul>
-          </form>
-        </div>
+        <nav
+          className={`site-nav${isMenuOpen ? " site-nav--open" : ""}`}
+          aria-label="Main navigation"
+        >
+          <Link to="/product" onClick={closeMenu}>Platform</Link>
+          <Link to="/pricing" onClick={closeMenu}>Pricing</Link>
+          <Link to="/about" onClick={closeMenu}>About</Link>
+          <Link to="/support" onClick={closeMenu}>Support</Link>
+          <Link className="site-nav__login" to="/login" onClick={closeMenu}>Log in</Link>
+          <Link className="button button--primary site-nav__cta" to="/signup" onClick={closeMenu}>
+            Open demo
+          </Link>
+        </nav>
       </div>
-    </nav>
+    </header>
   );
 }
 

@@ -1,49 +1,30 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
+const tools = [
+  ["01", "Watchlists", "Follow a compact list of sample instruments."],
+  ["02", "Orders", "Explore a clear order history and activity view."],
+  ["03", "Holdings", "Review positions with cost and value context."],
+];
+
 function Universe() {
   return (
-    <div className="container mt-5">
-      <div className="row text-center">
-        <h1>The Zerodha Universe</h1>
-        <p>
-          Extend your trading and investment experience even further with our
-          partner platforms
-        </p>
-
-        <div className="col-4 p-3 mt-5">
-          <img src="images/smallcaseLogo.png" alt="Smallcase Logo" />
-          <p className="text-small text-muted">Thematic investment platform</p>
-        </div>
-        <div className="col-4 p-3 mt-5">
-          <img src="images/smallcaseLogo.png" alt="Smallcase Logo" />
-          <p className="text-small text-muted">Thematic investment platform</p>
-        </div>
-        <div className="col-4 p-3 mt-5">
-          <img src="images/smallcaseLogo.png" alt="Smallcase Logo" />
-          <p className="text-small text-muted">Thematic investment platform</p>
-        </div>
-        <div className="col-4 p-3 mt-5">
-          <img src="images/smallcaseLogo.png" alt="Smallcase Logo" />
-          <p className="text-small text-muted">Thematic investment platform</p>
-        </div>
-        <div className="col-4 p-3 mt-5">
-          <img src="images/smallcaseLogo.png" alt="Smallcase Logo" />
-          <p className="text-small text-muted">Thematic investment platform</p>
-        </div>
-        <div className="col-4 p-3 mt-5">
-          <img src="images/smallcaseLogo.png" alt="Smallcase Logo" />
-          <p className="text-small text-muted">Thematic investment platform</p>
-        </div>
-        <Link
-          className="p-2 btn btn-primary fs-5 mb-5"
-          style={{ width: "20%", margin: "0 auto" }}
-          to="/signup"
-        >
-          Signup Now
-        </Link>
+    <section className="container tools-section">
+      <div className="section-heading">
+        <p className="eyebrow">One connected experience</p>
+        <h2>Explore the tools inside MarketDesk.</h2>
       </div>
-    </div>
+      <div className="tools-grid">
+        {tools.map(([number, title, description]) => (
+          <article className="tool-card" key={title}>
+            <span>{number}</span>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </article>
+        ))}
+      </div>
+      <Link className="button button--primary" to="/signup">Open the demo</Link>
+    </section>
   );
 }
 

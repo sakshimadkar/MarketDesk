@@ -1,14 +1,21 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
 
 const Funds = () => {
+  const [notice, setNotice] = useState("");
+
   return (
     <>
       <div className="funds">
-        <p>Instant, zero-cost fund transfers with UPI </p>
-        <Link className="btn btn-green">Add funds</Link>
-        <Link className="btn btn-blue">Withdraw</Link>
+        <div>
+          <h1>Funds</h1>
+          <p>Illustrative balances for this demo account.</p>
+        </div>
+        <div className="fund-actions">
+          <button type="button" className="btn btn-green" onClick={() => setNotice("Fund transfers are not available in this demo.")}>Add funds</button>
+          <button type="button" className="btn btn-blue" onClick={() => setNotice("Withdrawals are not available in this demo.")}>Withdraw</button>
+        </div>
       </div>
+      {notice && <p className="demo-notice" role="status">{notice}</p>}
 
       <div className="row">
         <div className="col">
@@ -31,16 +38,16 @@ const Funds = () => {
             </div>
             <hr />
             <div className="data">
-              <p>Opening Balance</p>
+              <p>Opening balance</p>
               <p>4,043.10</p>
             </div>
             <div className="data">
-              <p>Opening Balance</p>
-              <p>3736.40</p>
+              <p>Available for trading</p>
+              <p>3,736.40</p>
             </div>
             <div className="data">
-              <p>Payin</p>
-              <p>4064.00</p>
+              <p>Recent demo credit</p>
+              <p>4,064.00</p>
             </div>
             <div className="data">
               <p>SPAN</p>
@@ -76,8 +83,8 @@ const Funds = () => {
 
         <div className="col">
           <div className="commodity">
-            <p>You don't have a commodity account</p>
-            <Link className="btn btn-blue">Open Account</Link>
+            <p>Commodity account</p>
+            <span>Not included in this demo</span>
           </div>
         </div>
       </div>

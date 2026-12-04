@@ -1,103 +1,75 @@
-import React, { useState, useContext } from "react";
-
+import React, { useContext, useState } from "react";
 import GeneralContext from "./GeneralContext";
-
-import { Tooltip, Grow } from "@mui/material";
-
-import {
-  BarChartOutlined,
-  KeyboardArrowDown,
-  KeyboardArrowUp,
-  MoreHoriz,
-} from "@mui/icons-material";
-
 import { watchlist } from "../data/data";
 import { DoughnutChart } from "./DoughnutChart";
 
+const colors = [
+  "rgba(237, 107, 50, 0.75)",
+  "rgba(40, 116, 200, 0.7)",
+  "rgba(23, 134, 91, 0.65)",
+  "rgba(105, 121, 145, 0.6)",
+  "rgba(231, 173, 86, 0.75)",
+  "rgba(179, 105, 174, 0.65)",
+];
+
 const WatchList = () => {
   const [searchTerm, setSearchTerm] = useState("");
-
   const filteredWatchlist = watchlist.filter((stock) =>
     stock.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const data = {
+  const chartData = {
     labels: filteredWatchlist.map((stock) => stock.name),
     datasets: [
       {
-        label: "Price",
+        label: "Illustrative price",
         data: filteredWatchlist.map((stock) => stock.price),
-        backgroundColor: [
-          "rgba(255, 99, 132, 0.5)",
-          "rgba(54, 162, 235, 0.5)",
-          "rgba(255, 206, 86, 0.5)",
-          "rgba(75, 192, 192, 0.5)",
-          "rgba(153, 102, 255, 0.5)",
-          "rgba(255, 159, 64, 0.5)",
-        ],
-        borderColor: [
-          "rgba(255, 99, 132, 1)",
-          "rgba(54, 162, 235, 1)",
-          "rgba(255, 206, 86, 1)",
-          "rgba(75, 192, 192, 1)",
-          "rgba(153, 102, 255, 1)",
-          "rgba(255, 159, 64, 1)",
-        ],
-        borderWidth: 1,
+        backgroundColor: filteredWatchlist.map((_, index) => colors[index % colors.length]),
+        borderWidth: 0,
+        hoverOffset: 7,
       },
     ],
   };
 
-  // export const data = {
-  //   labels: ["Red", "Blue", "Yellow", "Green", "Purple", "Orange"],
-  // datasets: [
-  //   {
-  //     label: "# of Votes",
-  //     data: [12, 19, 3, 5, 2, 3],
-  //     backgroundColor: [
-  //       "rgba(255, 99, 132, 0.2)",
-  //       "rgba(54, 162, 235, 0.2)",
-  //       "rgba(255, 206, 86, 0.2)",
-  //       "rgba(75, 192, 192, 0.2)",
-  //       "rgba(153, 102, 255, 0.2)",
-  //       "rgba(255, 159, 64, 0.2)",
-  //     ],
-  //     borderColor: [
-  //       "rgba(255, 99, 132, 1)",
-  //       "rgba(54, 162, 235, 1)",
-  //       "rgba(255, 206, 86, 1)",
-  //       "rgba(75, 192, 192, 1)",
-  //       "rgba(153, 102, 255, 1)",
-  //       "rgba(255, 159, 64, 1)",
-  //     ],
-  //     borderWidth: 1,
-  //   },
-  // ],
-  // };
-
   return (
-    <div className="watchlist-container">
-      <div className="search-container">
+    <aside className="watchlist-container">
+      <div className="watchlist-heading">
+        <div>
+          <h2>Watchlist</h2>
+          <span>{filteredWatchlist.length} instruments</span>
+        </div>
+        <span className="demo-label">DEMO</span>
+      </div>
+      <label className="search-container">
+        <span className="visually-hidden">Search instruments</span>
         <input
-          type="text"
+          type="search"
           name="search"
-          id="search"
-          placeholder="Search eg:infy, bse, nifty fut weekly, gold mcx"
+          placeholder="Search instruments"
           className="search"
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={(event) => setSearchTerm(event.target.value)}
           value={searchTerm}
         />
-        <span className="counts"> {filteredWatchlist.length} / 50</span>
+      </label>
+
+      {filteredWatchlist.length > 0 ? (
+        <ul className="list">
+          {filteredWatchlist.map((stock) => (
+            <WatchListItem stock={stock} key={stock.name} />
+          ))}
+        </ul>
+      ) : (
+        <p className="watchlist-empty">No instruments match "{searchTerm}".</p>
+      )}
+
+      <div className="watchlist-chart">
+        <h3>Watchlist mix</h3>
+        {filteredWatchlist.length > 0 ? (
+          <DoughnutChart data={chartData} showLegend={false} />
+        ) : (
+          <p>Clear the search to see this chart.</p>
+        )}
       </div>
-
-      <ul className="list">
-        {filteredWatchlist.map((stock, index) => {
-          return <WatchListItem stock={stock} key={index} />;
-        })}
-      </ul>
-
-      <DoughnutChart data={data} />
-    </div>
+    </aside>
   );
 };
 
@@ -106,26 +78,29 @@ export default WatchList;
 const WatchListItem = ({ stock }) => {
   const [showWatchlistActions, setShowWatchlistActions] = useState(false);
 
-  const handleMouseEnter = (e) => {
-    setShowWatchlistActions(true);
-  };
-
-  const handleMouseLeave = (e) => {
-    setShowWatchlistActions(false);
-  };
-
   return (
-    <li onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+    <li
+      className="watchlist-item"
+      tabIndex={0}
+      onMouseEnter={() => setShowWatchlistActions(true)}
+      onMouseLeave={() => setShowWatchlistActions(false)}
+      onFocus={() => setShowWatchlistActions(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setShowWatchlistActions(false);
+        }
+      }}
+    >
       <div className="item">
         <p className={stock.isDown ? "down" : "up"}>{stock.name}</p>
-        <div className="itemInfo">
-          <span className="percent">{stock.percent}</span>
-          {stock.isDown ? (
-            <KeyboardArrowDown className="down" />
-          ) : (
-            <KeyboardArrowUp className="down" />
-          )}
-          <span className="price">{stock.price}</span>
+        <div className="item-info">
+          <span className={stock.isDown ? "down" : "up"}>{stock.percent}</span>
+          <span
+            className={`quote-direction ${stock.isDown ? "quote-direction--down" : "quote-direction--up"}`}
+            role="img"
+            aria-label={stock.isDown ? "Down" : "Up"}
+          />
+          <span className="price">{stock.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </div>
       </div>
       {showWatchlistActions && <WatchListActions uid={stock.name} />}
@@ -134,48 +109,16 @@ const WatchListItem = ({ stock }) => {
 };
 
 const WatchListActions = ({ uid }) => {
-  const generalContext = useContext(GeneralContext);
-
-  const handleBuyClick = () => {
-    generalContext.openBuyWindow(uid);
-  };
+  const { openOrderWindow } = useContext(GeneralContext);
 
   return (
     <span className="actions">
-      <span>
-        <Tooltip
-          title="Buy (B)"
-          placement="top"
-          arrow
-          TransitionComponent={Grow}
-          onClick={handleBuyClick}
-        >
-          <button className="buy">Buy</button>
-        </Tooltip>
-        <Tooltip
-          title="Sell (S)"
-          placement="top"
-          arrow
-          TransitionComponent={Grow}
-        >
-          <button className="sell">Sell</button>
-        </Tooltip>
-        <Tooltip
-          title="Analytics (A)"
-          placement="top"
-          arrow
-          TransitionComponent={Grow}
-        >
-          <button className="action">
-            <BarChartOutlined className="icon" />
-          </button>
-        </Tooltip>
-        <Tooltip title="More" placement="top" arrow TransitionComponent={Grow}>
-          <button className="action">
-            <MoreHoriz className="icon" />
-          </button>
-        </Tooltip>
-      </span>
+      <button type="button" className="buy" onClick={() => openOrderWindow(uid, "BUY")}>
+        Buy
+      </button>
+      <button type="button" className="sell" onClick={() => openOrderWindow(uid, "SELL")}>
+        Sell
+      </button>
     </span>
   );
 };
